@@ -17,7 +17,7 @@ cmake -S "$WORK/xmrig" -B "$WORK/xmrig-build" "${ANDROID[@]}" \
   -DARM_V8=ON -DWITH_HWLOC=OFF -DWITH_TLS=OFF -DWITH_OPENCL=OFF -DWITH_CUDA=OFF -DWITH_MSR=OFF -DWITH_DMI=OFF
 cmake --build "$WORK/xmrig-build" -j"$(nproc)"
 mkdir -p "$ROOT/app/src/main/jniLibs/arm64-v8a"
-BIN="$(ls "$WORK"/xmrig-build/xmrig "$WORK"/xmrig-build/xmrig-notls 2>/dev/null | head -1)"
+BIN="$(find "$WORK/xmrig-build" -maxdepth 1 -type f \( -name xmrig -o -name xmrig-notls \) | head -1)"
 [ -n "$BIN" ] || { echo "No se generó el motor"; exit 1; }
 cp "$BIN" "$ROOT/app/src/main/jniLibs/arm64-v8a/libxmrig.so"
 echo "Motor listo."
