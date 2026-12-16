@@ -8,7 +8,7 @@ WORK="$ROOT/.native"; mkdir -p "$WORK"
 [ -d "$WORK/libuv" ] || git clone --depth 1 --branch v1.53.0 https://github.com/libuv/libuv "$WORK/libuv"
 [ -d "$WORK/xmrig" ] || git clone --depth 1 --branch v6.27.0 https://github.com/xmrig/xmrig "$WORK/xmrig"
 # Android (bionic) no tiene libpthread ni librt: ya vienen dentro de libc
-sed -i "s/pthread rt dl log/dl log/" "$WORK/xmrig/cmake/os.cmake"
+sed -i "s/pthread rt dl log/dl log/" "$WORK/xmrig/CMakeLists.txt"
 ANDROID=(-DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DCMAKE_BUILD_TYPE=Release)
 cmake -S "$WORK/libuv" -B "$WORK/uv-build" "${ANDROID[@]}" -DLIBUV_BUILD_SHARED=OFF -DBUILD_TESTING=OFF
 cmake --build "$WORK/uv-build" -j"$(nproc)"
