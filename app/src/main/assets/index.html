@@ -1,0 +1,96 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--g:#10d98a;--line:#1a2320;--mut:#7f8d87;color-scheme:dark}*{box-sizing:border-box;margin:0}
+body{background:#030504;color:#fff;font:15px/1.45 system-ui,sans-serif;padding:16px 16px 84px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}h1{font-size:15px;letter-spacing:.24em}
+h2{font-size:11px;color:var(--mut);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.g{color:var(--g)}#status{font-size:11px;color:var(--mut);text-align:right}
+.ring{width:220px;height:220px;margin:22px auto;position:relative;display:grid;place-content:center;text-align:center}
+.ring:before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--line);-webkit-mask:radial-gradient(transparent 68%,#000 69%)}
+.ring.on:before{background:conic-gradient(from 0deg,transparent,var(--g));animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring b{font-size:40px;font-variant-numeric:tabular-nums}.ring small{color:var(--mut)}
+button,input,select{font:inherit;color:#fff;background:#0b100e;border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.row{display:flex;gap:8px}.main{background:var(--g);color:#02120b;font-weight:700;border:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.card{background:#080c0a;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+.grid .card{margin:0}.card small{display:block;color:var(--mut)}.card b{font-size:19px}
+section{display:none}section.on{display:block;animation:in .3s}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:10px;background:#050807;border-top:1px solid var(--line)}
+nav button{padding:10px 4px;font-size:13px}nav button.on{color:var(--g);border-color:var(--g)}
+label{display:block;color:var(--mut);margin-top:12px}label input,label select{margin-top:4px}
+label.c input{width:auto;margin-right:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:6px 2px;border-bottom:1px solid var(--line)}
+svg{width:100%;height:110px}pre{font-size:10px;color:var(--mut);white-space:pre-wrap;max-height:160px;overflow:auto}
+#msg{color:#ffb4a8;min-height:20px;margin:8px 0;text-align:center}
+</style></head><body>
+<header><h1>PRIVATE <span class="g">MINER</span></h1><div id="status">…</div></header><div id="msg" role="alert"></div>
+
+<section id="inicio" class="on">
+<div class="card" id="consent"><h2>Antes de minar</h2>
+<p>Esta app usará el procesador y la batería de este teléfono para minar Monero mientras la notificación esté visible. Puedes pausar o detener desde la app o desde la notificación. No se oculta ni se inicia sola.</p>
+<label class="c"><input type="checkbox" id="agree">Soy el dueño del dispositivo y acepto</label>
+<button class="main" id="accept" style="margin-top:10px">Continuar</button></div>
+<div class="ring" id="ring"><div><b id="hr">—</b><br><small>H/s reales · XMR</small></div></div>
+<div class="row"><button class="main" id="start">Iniciar</button><button id="pause">Pausar</button><button id="stop">Detener</button></div>
+<div class="grid" id="kpis"></div>
+<div class="card"><h2>Hashrate · 24 h</h2><div id="chart"></div></div>
+<div class="card"><h2>Rendimiento</h2><table id="perf"></table></div></section>
+
+<section id="wallet"><div class="card"><h2>Tu dirección pública Monero</h2>
+<input id="address" autocomplete="off" spellcheck="false" placeholder="4… u 8…">
+<p style="margin:10px 0;color:var(--mut)">Nunca escribas tu frase semilla ni claves privadas.</p><button class="main" id="savew">Validar y guardar</button></div>
+<div class="grid" id="balance"></div><h2 style="margin-top:16px">Pagos y Transaction Hash</h2><div id="payments"></div></section>
+
+<section id="ajustes"><form class="card" id="form">
+<label>Uso del procesador (%)<input type="number" name="cpu" min="10" max="100"></label>
+<label>Pausar si la batería llega a (°C)<input type="number" name="maxTemp" min="34" max="48"></label>
+<label>Batería mínima sin cargador (%)<input type="number" name="minBattery" min="15" max="90"></label>
+<label class="c"><input type="checkbox" name="onlyCharging">Minar solo mientras carga (modo cargador)</label>
+<label>Memoria RandomX<select name="mode"><option value="auto">Automática</option><option value="light">Ligera (menos RAM, mucho más lenta)</option><option value="fast">Rápida (usa más de 2 GB)</option></select></label>
+<label>Pool (servidor:puerto, sin TLS)<input name="pool"></label>
+<button class="main" style="margin-top:14px">Guardar</button></form></section>
+
+<section id="info"><div class="card"><h2>Qué puede minar este teléfono</h2>
+<p><b class="g">Monero (XMR) · RandomX</b></p><p>Se calcula en la CPU de este dispositivo con XMRig.</p><p id="device"></p>
+<p style="margin-top:8px">Bitcoin, BCH, LTC y DOGE requieren equipos ASIC: esta app no los mina.</p></div>
+<div class="card"><h2>Qué cuenta como verificado</h2><p>El saldo y los pagos los informa SupportXMR. Cada pago tiene un Transaction Hash que puedes abrir en un explorador. En Monero el importe y el destino son privados en la cadena: confírmalos en tu wallet.</p></div>
+<div class="card"><h2>Expectativas</h2><p>Un teléfono gana fracciones muy pequeñas y puede tardar muchos meses en llegar al mínimo de pago. Minar calienta el equipo y desgasta la batería.</p></div>
+<div class="card"><h2>Registro del motor</h2><pre id="log"></pre></div>
+<div class="card"><h2>Segundo plano</h2><p>Con la pantalla apagada la minería sigue mientras la notificación esté activa. Si Android restringe la app, revisa su batería en Ajustes y elige "Sin restricciones". La app no lo cambia sola.</p><button id="batt" style="margin-top:8px">Abrir ajustes de la app</button></div></section>
+
+<nav id="nav"></nav>
+<script src="address.js"></script>
+<script>
+const $=id=>document.getElementById(id);let S,filled=false;
+[['inicio','Inicio'],['wallet','Wallet'],['ajustes','Ajustes'],['info','Info']].forEach(([id,n],i)=>{const b=document.createElement('button');b.textContent=n;if(!i)b.className='on';
+ b.onclick=()=>{document.querySelectorAll('section,nav button').forEach(e=>e.classList.remove('on'));$(id).classList.add('on');b.classList.add('on');$('msg').textContent=''};$('nav').append(b)});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const xmr=v=>v==null?'—':v.toFixed(8), cards=l=>l.map(([t,v])=>`<div class="card"><small>${t}</small><b>${v}</b></div>`).join('');
+function render(){
+ S=JSON.parse(App.state());const l=S.live,p=S.pool,d=S.periods;
+ $('status').textContent=S.status;$('status').className=S.status=='ACTIVA'?'g':'';
+ $('ring').className='ring'+(S.status=='ACTIVA'?' on':'');$('hr').textContent=l.hr?l.hr.toFixed(0):'—';
+ $('consent').style.display=S.cfg.consent?'none':'block';
+ const up=l.uptime||0;
+ $('kpis').innerHTML=cards([['Sesión',Math.floor(up/3600)+' h '+Math.floor(up%3600/60)+' min'],['Shares ok / rechazadas',(l.accepted??'—')+' / '+(l.rejected??'—')],
+  ['Temp. de batería',S.temp.toFixed(1)+' °C'],['Batería',S.battery+' %'+(S.charging?' ⚡':'')]]);
+ $('perf').innerHTML='<tr><th></th><th>Horas</th><th>H/s medio</th><th>XMR ganado</th></tr>'+[['day','Día'],['week','Semana'],['month','Mes'],['all','Total']].map(([k,n])=>{const x=d[k];return `<tr><td>${n}</td><td>${x.hours.toFixed(1)}</td><td>${x.hours?x.hr.toFixed(0):'—'}</td><td class="g">${xmr(x.earned)}</td></tr>`}).join('');
+ const c=S.chart;
+ if(c.length<2)$('chart').textContent='Aún no hay suficientes datos reales.';else{const t=c[0][0],dt=c.at(-1)[0]-t||1,m=Math.max(...c.map(x=>x[1]));
+  $('chart').innerHTML=`<svg viewBox="0 0 300 110" preserveAspectRatio="none"><polyline fill="none" stroke="#10d98a" stroke-width="2" points="${c.map(x=>(x[0]-t)/dt*300+','+(104-x[1]/m*96)).join(' ')}"/></svg><small>Máx. ${m.toFixed(0)} H/s</small>`}
+ $('balance').innerHTML=cards([['Pagado (XMR)',xmr(p.paid)],['Pendiente (XMR)',xmr(p.due)],['Mínimo de pago',xmr(p.threshold)],['Pool',p.ok?'Conectado':esc(p.error)]]);
+ $('payments').innerHTML=S.payments.length?S.payments.map(x=>`<div class="card"><b class="g">${xmr(x.amount)} XMR</b><small>${new Date(x.ts*1000).toLocaleString()}</small><small>${x.hash}</small><button data-tx="${x.hash}">Ver en blockchain</button></div>`).join(''):'<div class="card">Sin pagos todavía.</div>';
+ document.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>App.openTx(b.dataset.tx));
+ $('device').textContent=`${S.cores} núcleos · ${S.ramGb.toFixed(1)} GB de RAM`;
+ $('log').textContent=S.log.join('\n')||'Sin actividad';
+ if(!filled){filled=true;$('address').value=S.cfg.address;for(const e of $('form').elements)if(e.name)e.type=='checkbox'?e.checked=S.cfg[e.name]:e.value=S.cfg[e.name]}
+}
+$('accept').onclick=()=>{if(!$('agree').checked)return say('Marca la casilla para continuar');say(App.save(JSON.stringify({consent:true})))};
+$('batt').onclick=()=>App.batterySettings();
+const say=m=>{$('msg').textContent=m;render()};
+for(const a of ['start','pause','stop'])$(a).onclick=()=>say(App.command(a));
+$('savew').onclick=()=>{const a=$('address').value.trim();if(!validXmr(a))return say('Dirección Monero no válida (revisa que esté completa)');say(App.save(JSON.stringify({address:a}))||'Dirección guardada')};
+$('form').onsubmit=e=>{e.preventDefault();const o={};for(const x of $('form').elements)if(x.name)o[x.name]=x.type=='checkbox'?x.checked:x.type=='number'?Number(x.value):x.value.trim();say(App.save(JSON.stringify(o))||'Ajustes guardados')};
+render();setInterval(render,3000);
+</script></body></html>
